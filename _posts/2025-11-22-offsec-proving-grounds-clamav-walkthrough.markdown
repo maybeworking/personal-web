@@ -6,7 +6,7 @@ date: 2025-11-22
 author: "May Azcarraga"
 categories: [security, penetration-testing]
 tags: [offsec, proving-grounds, linux]
-img: ":2025-11-22-clamav/Pasted-image-20251122133738.png"
+img: ":2025-11-22-clamav/thumbnail.png"
 image_viewer_on: true
 image_lazy_loader_on: true
 ---
