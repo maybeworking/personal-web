@@ -6,9 +6,9 @@ date: 2025-12-15
 author: "May Azcarraga"
 categories: [security, penetration-testing]
 tags: [offsec, proving-grounds, linux, wordpress, lfi, site-editor, redis, cve-2018-7422, tar-wildcard, cron]
-img: ""
-image_viewer_on: false
-image_lazy_loader_on: false
+img: ":2025-12-15-readys/Pasted-image-20251215164848.png"
+image_viewer_on: true
+image_lazy_loader_on: true
 ---
 
 **IP:** 192.168.120.85

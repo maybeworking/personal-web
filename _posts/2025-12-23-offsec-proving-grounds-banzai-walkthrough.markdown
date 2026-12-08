@@ -6,9 +6,9 @@ date: 2025-12-23
 author: "May Azcarraga"
 categories: [security, penetration-testing]
 tags: [offsec, proving-grounds, linux, ftp-anon, hydra, php-webshell, mysql-udf, raptor-udf2, udf-injection, suid]
-img: ""
-image_viewer_on: false
-image_lazy_loader_on: false
+img: ":2025-12-23-banzai/Pasted-image-20251223142202.png"
+image_viewer_on: true
+image_lazy_loader_on: true
 ---
 
 IP: 192.168.197.56
