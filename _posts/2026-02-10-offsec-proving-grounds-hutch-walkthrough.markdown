@@ -5,7 +5,7 @@ subtitle: "Intermediate Difficulty"
 date: 2026-02-10
 author: "May Azcarraga"
 categories: [security, penetration-testing]
-tags: [offsec, proving-grounds, windows, ldap, upload]
+tags: [offsec, proving-grounds, windows, ldap, webdav, laps, active-directory]
 img: ":2026-02-10-hutch/Pasted-image-20260210173822.png"
 image_viewer_on: true
 image_lazy_loader_on: true
@@ -20,15 +20,15 @@ image_lazy_loader_on: true
 
 ---
 
-## 1. Overview
+## Overview
 
 Hutch is a Windows Active Directory box where the foothold comes from a misconfigured LDAP entry — someone stored a user's password in plaintext in the `description` field, and LDAP is accessible anonymously. That credential gives you WebDAV write access to IIS, which lets you upload a web shell. The escalation path is Microsoft LAPS: the same LDAP-accessible user can read the `ms-MCS-AdmPwd` attribute, which contains the current local Administrator password. From there it's a remote scheduled task to SYSTEM.
 
 ---
 
-## 2. Reconnaissance
+## Reconnaissance
 
-### 2.1 Port Scan
+### Port Scan
 
 ```bash
 nmap -sV -sC -p- 192.168.120.108
@@ -47,7 +47,7 @@ nmap -sV -sC -p- 192.168.120.108
 
 The domain from LDAP is `hutch.offsec`, DC hostname is `HUTCHDC`.
 
-### 2.2 Web Enumeration
+### Web Enumeration
 
 Scanning port 80 with script detection revealed WebDAV enabled with a broad method set:
 
@@ -60,7 +60,7 @@ Allowed Methods: OPTIONS, TRACE, GET, HEAD, POST, COPY, PROPFIND,
 
 ---
 
-## 3. Vulnerability Identification
+## Vulnerability Identification
 
 ### LDAP anonymous bind + plaintext credential in description
 
@@ -90,7 +90,7 @@ LAPS stores the local Administrator's rotating password in an AD attribute calle
 
 ---
 
-## 4. Exploitation
+## Exploitation
 
 ### Step 1 — Upload ASPX web shell via WebDAV
 
@@ -134,7 +134,7 @@ Shell landed as `iis apppool\defaultapppool`.
 
 ---
 
-## 5. Post-Exploitation
+## Post-Exploitation
 
 With a foothold as the IIS app pool account, I confirmed LAPS was installed:
 
@@ -166,7 +166,7 @@ ms-Mcs-AdmPwd: T4E@d8!/od@l36
 
 ---
 
-## 6. Privilege Escalation
+## Privilege Escalation
 
 ### Step 1 — Create a SYSTEM scheduled task using Administrator credentials
 
@@ -193,7 +193,7 @@ Shell connected back as `nt authority\system`.
 
 ---
 
-## 7. Proof
+## Proof
 
 ```powershell
 hostname; whoami; type C:\Users\Administrator\Desktop\proof.txt; ipconfig
@@ -214,7 +214,7 @@ Ethernet adapter Ethernet0:
 
 ---
 
-## 8. What I Learned
+## What I Learned
 
 **What worked:**
 - Checking LDAP with an anonymous bind before trying anything else — the entire foothold fell out of a single `ldapsearch` output
@@ -228,7 +228,7 @@ LDAP `description` fields are a surprisingly common place to find credentials �
 
 ---
 
-## 9. References
+## References
 
 - WebDAV file upload via `cadaver` — ASPX shell deployment on IIS
 - LAPS `ms-MCS-AdmPwd` LDAP attribute enumeration

@@ -5,7 +5,7 @@ subtitle: "Intermediate Difficulty"
 date: 2026-07-01
 author: "May Azcarraga"
 categories: [security, penetration-testing]
-tags: [offsec, proving-grounds, linux]
+tags: [offsec, proving-grounds, linux, mantisbt, cve-2017-12419, rogue-mysql, file-read, cve-2019-15715, rce, cron]
 img: ":2026-07-01-mantis/Pasted-image-20260701194239.png"
 image_viewer_on: true
 image_lazy_loader_on: true

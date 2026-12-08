@@ -5,7 +5,7 @@ subtitle: "Intermediate Difficulty"
 date: 2026-07-01
 author: "May Azcarraga"
 categories: [security, penetration-testing]
-tags: [offsec, proving-grounds, linux]
+tags: [offsec, proving-grounds, linux, sqli, file-upload-rce, jenkins, cve-2024-23897, cve-2024-3438]
 img: ":2026-07-01-vmdak/Pasted-image-20260701220404.png"
 image_viewer_on: true
 image_lazy_loader_on: true

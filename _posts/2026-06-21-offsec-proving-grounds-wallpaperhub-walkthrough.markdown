@@ -5,7 +5,7 @@ subtitle: "Intermediate Difficulty"
 date: 2026-06-21
 author: "May Azcarraga"
 categories: [security, penetration-testing]
-tags: [offsec, proving-grounds, linux]
+tags: [offsec, proving-grounds, linux, path-traversal, flask, sqlite, sudo, cve-2024-51757]
 img: ":2026-06-21-wallpaperhub/Pasted-image-20260621194928.png"
 image_viewer_on: true
 image_lazy_loader_on: true
@@ -20,15 +20,15 @@ image_lazy_loader_on: true
 
 ---
 
-## 1. Overview
+## Overview
 
 Wallpaper Hub is a Flask application running on port 5000 that lets users upload wallpaper images. The upload endpoint trusts the `filename` field in the multipart `Content-Disposition` header without sanitizing directory traversal sequences, which makes it a read primitive against arbitrary paths on the filesystem. I used that primitive to pull the app's SQLite database, cracked the bcrypt hash inside it, and SSH'd in as `wp_hub`. From there, a `sudo` rule granting `NOPASSWD` access to a Node.js web-scraper script — combined with a glob wildcard in the allowed path and CVE-2024-51757 in the `happy-dom` library — gave a root shell.
 
 ---
 
-## 2. Reconnaissance
+## Reconnaissance
 
-### 2.1 Port Scan
+### Port Scan
 
 ```bash
 rustscan -a 192.168.104.204 --accessible -r 1-65535 --ulimit 5000 -- -A -sC -sV
@@ -41,7 +41,7 @@ rustscan -a 192.168.104.204 --accessible -r 1-65535 --ulimit 5000 -- -A -sC -sV
 
 Port 5000 is the interesting result here. Werkzeug is the WSGI server Flask ships with by default — this is almost certainly a Flask application in development mode, which means the Werkzeug debugger may be enabled and certain debug headers will be present.
 
-### 2.2 Web Enumeration
+### Web Enumeration
 
 Navigating to `http://192.168.104.204:5000/` revealed a wallpaper hosting site called "Wallpaper Hub." I registered an account and browsed the application to map its functionality before touching anything with a scanner.
 
@@ -73,7 +73,7 @@ This confirms the application relies solely on the session signature for authent
 
 ---
 
-## 3. Vulnerability Identification
+## Vulnerability Identification
 
 ### Path Traversal in Multipart Upload Filename
 
@@ -108,7 +108,7 @@ My first instinct was to test for **Server-Side Template Injection** via the fil
 
 ---
 
-## 4. Exploitation
+## Exploitation
 
 ### Step 1 — Read `/etc/passwd` to Enumerate Users
 
@@ -196,9 +196,9 @@ Shell established as `wp_hub`.
 
 ---
 
-## 5. Privilege Escalation
+## Privilege Escalation
 
-### 5.1 Enumeration
+### Enumeration
 
 I ran linpeas to get a broad picture of the environment. The users section confirmed `wp_hub` as the only non-root interactive user:
 
@@ -219,7 +219,7 @@ Two things jump out here immediately.
 
 **Second:** The path contains a shell glob: `*.html`. This matters because of how sudo handles wildcard expansion. The glob is not interpreted by sudo — it is part of the rule string that sudo compares the command against. When the shell expands `*.html` before passing the argument to sudo, `../../tmp/pwn.html` still matches the pattern `*.html` because the glob matches on the filename suffix, not the full path. This is the **sudo wildcard bypass** technique.
 
-### 5.2 Analyzing the web-scraper Script
+### Analyzing the web-scraper Script
 
 ```bash
 cat /usr/bin/web-scraper
@@ -235,7 +235,7 @@ This version is vulnerable to **CVE-2024-51757**. The vulnerability affects how 
 
 The attack surface is simple: craft an HTML file containing a `document.write()` call that injects a `<script src="...">` tag with a Node.js template expression in the `src` attribute.
 
-### 5.3 Wildcard Path Bypass
+### Wildcard Path Bypass
 
 The sudo rule is:
 
@@ -250,7 +250,7 @@ The intended constraint is that the script can only process HTML files under `/r
 
 This is a documented sudo misconfiguration — the sudo man page explicitly warns that wildcards in sudo rules can be bypassed this way (see `sudoers(5)`, section on "command wildcards").
 
-### 5.4 Build and Execute the Payload
+### Build and Execute the Payload
 
 First, I created a reverse shell script:
 
@@ -292,7 +292,7 @@ The path `../../tmp/pwn.html` matches `*.html`, sudo permits it, and Node.js res
 
 ---
 
-## 6. Proof
+## Proof
 
 ```bash
 hostname && whoami && cat /root/proof.txt && ip a
@@ -308,7 +308,7 @@ root
 
 ---
 
-## 7. What I Learned
+## What I Learned
 
 **What worked:**
 
@@ -332,7 +332,7 @@ CVE-2024-51757 is a reminder that headless DOM libraries running in Node.js crea
 
 ---
 
-## 8. References
+## References
 
 - **CWE-22** — Improper Limitation of a Pathname to a Restricted Directory ("Path Traversal"): <https://cwe.mitre.org/data/definitions/22.html>
 - **CVE-2024-51757** — happy-dom < 15.10.2 script injection via `document.write()` src template evaluation: <https://nvd.nist.gov/vuln/detail/CVE-2024-51757>

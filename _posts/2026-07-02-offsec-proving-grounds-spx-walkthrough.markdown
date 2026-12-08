@@ -1,11 +1,11 @@
 ---
 layout: post
-title: "Offsec Proving Grounds - Spx Walkthrough"
+title: "Offsec Proving Grounds - SPX Walkthrough"
 subtitle: "Intermediate Difficulty"
 date: 2026-07-02
 author: "May Azcarraga"
 categories: [security, penetration-testing]
-tags: [offsec, proving-grounds, linux]
+tags: [offsec, proving-grounds, linux, cve-2024-42007, path-traversal, php-spx, sudo, suid]
 img: ":2026-07-02-spx/Pasted-image-20260702130748.png"
 image_viewer_on: true
 image_lazy_loader_on: true
