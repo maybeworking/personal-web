@@ -104,7 +104,7 @@ This vulnerability class is documented under **CWE-22: Improper Limitation of a 
 
 ### SSTI Dead End
 
-My first instinct was to test for **Server-Side Template Injection** via the filename. Flask uses Jinja2, and if the filename were rendered into a template context, a payload like `{{7*7}}.jpg` would evaluate to `49.jpg`. I tried it — the filename was stored as-is in `/static/wallpapers/{{7*7}}.jpg` and served back literally. The filename is written to disk and served as a static file, not rendered through Jinja2. Dead end, but worth confirming before moving on.
+My first instinct was to test for **Server-Side Template Injection** via the filename. Flask uses Jinja2, and if the filename were rendered into a template context, a payload like `{% raw %}{{7*7}}{% endraw %}.jpg` would evaluate to `49.jpg`. I tried it — the filename was stored as-is in `/static/wallpapers/{% raw %}{{7*7}}{% endraw %}.jpg` and served back literally. The filename is written to disk and served as a static file, not rendered through Jinja2. Dead end, but worth confirming before moving on.
 
 ---
 
