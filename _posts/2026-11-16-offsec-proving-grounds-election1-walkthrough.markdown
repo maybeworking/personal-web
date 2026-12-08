@@ -6,9 +6,9 @@ date: 2026-11-16
 author: "May Azcarraga"
 categories: [security, penetration-testing]
 tags: [offsec, proving-grounds, linux, election-app, log-file-creds, serv-u, cve-2019-12181, suid, edb-47009]
-img: ""
-image_viewer_on: false
-image_lazy_loader_on: false
+img: ":2026-11-16-election1/thumbnail.png"
+image_viewer_on: true
+image_lazy_loader_on: true
 ---
 
 IP: 192.168.138.211

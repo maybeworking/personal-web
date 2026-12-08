@@ -6,9 +6,9 @@ date: 2026-11-15
 author: "May Azcarraga"
 categories: [security, penetration-testing]
 tags: [offsec, proving-grounds, linux, steganography, steghide, stegseek, hydra]
-img: ""
-image_viewer_on: false
-image_lazy_loader_on: false
+img: ":2026-11-15-gaara/thumbnail.png"
+image_viewer_on: true
+image_lazy_loader_on: true
 ---
 
 ## Overview

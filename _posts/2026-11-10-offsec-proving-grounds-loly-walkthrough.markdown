@@ -6,9 +6,9 @@ date: 2026-11-10
 author: "May Azcarraga"
 categories: [security, penetration-testing]
 tags: [offsec, proving-grounds, linux, wordpress, wpscan, adrotate, file-upload, kernel-exploit, cve-2017-16995]
-img: ""
-image_viewer_on: false
-image_lazy_loader_on: false
+img: ":2026-11-10-loly/thumbnail.png"
+image_viewer_on: true
+image_lazy_loader_on: true
 ---
 
 ## Overview
