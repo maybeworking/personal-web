@@ -88,7 +88,7 @@ The exploit flow:
 
 The most widely referenced tool for this technique is [n0b0dyCN/redis-rogue-server](https://github.com/n0b0dyCN/redis-rogue-server). The pre-compiled `exp.so` it ships fails `MODULE LOAD` on Redis 4.0.14 with a generic "Error loading the extension" message. The root cause is that n0b0dyCN's repository includes a newer `redismodule.h` header that is incompatible with Redis 4.0.x's module ABI.
 
-**Working alternative:** [vulhub/redis-rogue-getshell](https://github.com/vulhub/redis-rogue-getshell) — a maintained fork that uses a compatible header and includes a correctly compiled `exp.so` for Redis 4.0.x targets. The exploit interface is similar but the module compatibility is fixed.
+**Working alternative:** [maybeworking/redis-rogue-getshell](https://github.com/maybeworking/redis-rogue-getshell) — uses a compatible header and includes a correctly compiled `exp.so` for Redis 4.0.x targets, with additional fixes on top of the upstream [vulhub/redis-rogue-getshell](https://github.com/vulhub/redis-rogue-getshell). The exploit interface is similar but the module compatibility is fixed.
 
 If you compile your own, the fix requires:
 - Using `redismodule.h` from the Redis 4.0 source tree (not a newer version)
@@ -206,7 +206,7 @@ inet 192.168.124.176
 The rogue master technique works because Redis replication has no authentication at the protocol level by default. Any host can become a slave of any other Redis instance and receive its data. The module loading feature, designed for legitimate extensions, turns this data transfer into code execution. The proper fix is defense in depth: `bind 127.0.0.1` to prevent external exposure entirely, plus `requirepass` as a second layer. `bind` is non-negotiable on internet-facing hosts — even a strong password can be brute-forced if the port is reachable, and Redis has no rate limiting on authentication attempts.
 
 **The exp.so ABI mismatch costs time if you don't know about it.**
-n0b0dyCN's repo is the top search result for this technique, and the pre-compiled module fails on Redis 4.0.x with a generic "Error loading the extension" message that gives no indication of the actual cause. The broader debugging heuristic: when a module or plugin-based exploit fails at load time with a vague error, check the ABI or header version match between the compiled artifact and the target's runtime version before assuming a permissions or path problem. Keeping a correctly compiled `redis-exp.so` built from the vulhub fork in your toolkit eliminates this dead end entirely: [redis-rogue-getshell](https://github.com/vulhub/redis-rogue-getshell).
+n0b0dyCN's repo is the top search result for this technique, and the pre-compiled module fails on Redis 4.0.x with a generic "Error loading the extension" message that gives no indication of the actual cause. The broader debugging heuristic: when a module or plugin-based exploit fails at load time with a vague error, check the ABI or header version match between the compiled artifact and the target's runtime version before assuming a permissions or path problem. Keeping a correctly compiled `redis-exp.so` built from the fork in your toolkit eliminates this dead end entirely: [maybeworking/redis-rogue-getshell](https://github.com/maybeworking/redis-rogue-getshell).
 
 **`strings` on sudo-permitted binaries before anything else.**
 The hardcoded key in `redis-status` is an obvious mistake in hindsight, but it only becomes obvious after you read the binary. Custom sudo binaries are a fundamentally different class of target from packaged system binaries. A packaged binary went through a software team's review process; a custom one was written by an administrator who likely never considered that someone would run `strings` on it. The threat model is completely different — and that's exactly why custom sudo entries are so often exploitable. Always run `strings` before reaching for a CVE.
@@ -218,7 +218,8 @@ The hardcoded key in `redis-status` is an obvious mistake in hindsight, but it o
 
 ## References
 
-- [vulhub/redis-rogue-getshell](https://github.com/vulhub/redis-rogue-getshell) — Redis rogue master RCE, Redis 4.0.x compatible
+- [maybeworking/redis-rogue-getshell](https://github.com/maybeworking/redis-rogue-getshell) — Redis rogue master RCE, Redis 4.0.x compatible, with modern fixes
+- [vulhub/redis-rogue-getshell](https://github.com/vulhub/redis-rogue-getshell) — upstream fork this is based on
 - [n0b0dyCN/redis-rogue-server](https://github.com/n0b0dyCN/redis-rogue-server) — original rogue master tool (exp.so incompatible with Redis 4.0.x)
 - [Redis MODULE LOAD documentation](https://redis.io/docs/manual/modules/) — module loading command, Redis 4.0+
 - [GTFOBins — less](https://gtfobins.github.io/gtfobins/less/) — pager escape: `!/bin/bash` spawns shell as pager process owner
