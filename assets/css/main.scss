@@ -39,6 +39,34 @@
 
 @import "default/multipurpose-container";
 
+/* ── Skill graph (home page) ─────────────────────────────── */
+.skill-graph-container {
+  padding: 0 !important;
+}
+#skill-graph {
+  width: 100%;
+  height: clamp(380px, 62vh, 860px);
+  display: block;
+}
+.skill-graph-legend {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  font-size: 11px;
+  font-family: monospace;
+  padding: 8px 12px;
+  opacity: 0.65;
+  flex-wrap: wrap;
+}
+.skill-graph-hint {
+  margin-left: auto;
+  color: #6b7080;
+}
+.skill-graph-container .new-posts-more {
+  text-align: center;
+  padding: 10px 0 16px;
+}
+
 @import "default/footer";
 {% if site.data.conf.main.main_fixed_footer and site.data.conf.main.main_footer %}
   @import "default/footer-fixed-ext";

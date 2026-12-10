@@ -31,14 +31,14 @@
 }
 
 .thumbnails > .image-holder {
-  width: 30%;
-  max-width: 100%;
-  min-width: 150px;
-  /* column view picture height */
-  min-height: 120px;
-  border-radius: 10px;
+  flex-shrink: 0;
+  width: clamp(80px, 14%, 140px);
+  align-self: stretch;
+  border-radius: 10px 0 0 10px;
   background-size: cover;
-  background-position: 50% 50%;
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-color: #0d0d0d;
   border: none;
 }
 
@@ -74,5 +74,11 @@
   .thumbnails > .image-holder,
   .thumbnails > .excerpt-holder {
     width: 100%;
+  }
+  .thumbnails > .image-holder {
+    border-radius: 10px 10px 0 0;
+    aspect-ratio: 1200 / 630;
+    min-height: 160px;
+    background-size: cover;
   }
 }

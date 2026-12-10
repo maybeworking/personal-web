@@ -39,24 +39,41 @@ layout: default
   </div>
 </div>
 
-{%- if lng_pages.size > 0 and site.data.conf.others.home.new_posts %}
-<div class="multipurpose-container new-posts-container">
-  <h1>{{ site.data.lang[lng].home.new_posts_title }}</h1>
-  <ul class="new-posts">
-  {%- for _post in lng_pages limit: site.data.conf.others.home.new_posts_count_limit -%}
-    <li>
-      {%- assign page_title = _post.title -%}
-      {%- include util/auto-content-post-title-rename.liquid title = page_title -%}
-      {%- include multi_lng/get-localized-long-date-format.liquid date = _post.date -%}
-      <a href="{{ site.baseurl }}{{ _post.url }}">{{ page_title }}
-        <span>{{ _post.date | date: out_date_format }}</span>
-      </a>
-    </li>
-  {% endfor -%}
-    <li>
-      {%- include multi_lng/get-page-by-layout.liquid layout = 'archives' -%}
-      <a href="{{ site.baseurl }}{{ layout_page_obj.url }}">{{ site.data.lang[lng].home.new_posts_show_more_button }}</a>
-    </li>
-  </ul>
+{%- if lng_pages.size > 0 %}
+<div class="multipurpose-container skill-graph-container">
+  <div id="skill-graph"></div>
+  <div class="skill-graph-legend">
+    <span style="color:#7c6cf2">&#9679; Posts</span>
+    <span style="color:#3fb68b">&#9679; Certifications</span>
+    <span style="color:#e8a33d">&#9679; Techniques</span>
+    <span class="skill-graph-hint">hover to explore &nbsp;·&nbsp; click to open</span>
+  </div>
+  <div class="new-posts-more">
+    {%- include multi_lng/get-page-by-layout.liquid layout = 'archives' -%}
+    <a href="{{ site.baseurl }}{{ layout_page_obj.url }}">{{ site.data.lang[lng].home.new_posts_show_more_button }}</a>
+  </div>
 </div>
+
+<script>
+var SKILL_GRAPH_DATA = {
+  posts: [
+    {%- assign _first = true -%}
+    {%- assign _cur_year = 'now' | date: '%Y' -%}
+    {%- for _p in site.posts -%}
+      {%- assign _p_year = _p.date | date: '%Y' -%}
+      {%- if _p.tags.size > 3 and _p_year == _cur_year -%}
+        {%- unless _first %},{%- endunless -%}
+        {%- assign _first = false -%}
+        {"title":{{ _p.title | jsonify }},"url":{{ _p.url | prepend: site.baseurl | jsonify }},"tags":{{ _p.tags | jsonify }}}
+      {%- endif -%}
+    {%- endfor %}
+  ],
+  certs: [
+    {"id":"gpen","label":"GPEN","skills":["ntlm","smb-enum","password-reuse","hydra","linux","windows","active-directory"]},
+    {"id":"oswa","label":"OSWA","skills":["sqli","lfi","rfi","php","header-bypass","credential-exposure","default-creds","wordpress"]}
+  ]
+};
+</script>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="{{ site.baseurl }}/assets/js/skill-graph.js"></script>
 {% endif -%}

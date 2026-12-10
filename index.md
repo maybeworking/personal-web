@@ -36,4 +36,4 @@ img: ":home-heading.png"
 #published: false
 ---
 
-Welcome to my blog and personal website! Here, I share insights from my experiences as a Cybersecurity Engineer, along with projects showcasing my skills in various areas.
+Security engineer and Air Force veteran. I write about penetration testing, security tooling, and projects I am working on.
